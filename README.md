@@ -81,7 +81,7 @@ streams each page its view over Server-Sent Events.
   game turns the page to night whatever the theme (`:root.night`), with stars and fog on one canvas
   (`src/components/Sky.svelte`). Sounds come from Web Audio, made on the spot (`src/lib/sound.ts`); the
   voice is the browser's own speech synthesis.
-- **Visit counts** go to [Census](https://github.com/ewolution94/census): `server/census.mjs` forwards
+- **Visit counts** go to [Census](https://github.com/ewolution94/census): `vendor/ewo/server/census.mjs` forwards
   `/_e.js` and `/_e` to it over the shared Docker network, adding only `X-Site: vollmond`. Without
   `VOLLMOND_CENSUS` it answers locally and counts nothing.
 
@@ -123,14 +123,15 @@ This mirrors Schätzle and Aale Spiele:
 ## Project layout
 
 ```
-server/server.mjs         static files + security headers, wires the rest; no dependencies
+server/server.mjs         the game on Folio's shared server; no dependencies
+vendor/ewo/server/        that server: static files, security headers, health check, the Census and
+                          feedback forwarders, Dashboard's defaults, the shutdown. Change it in Folio
 server/rules.mjs          the game: phases, roles, resolution, wins, each player's view (no I/O)
 server/onenight.mjs       One night's engine: the same functions, its own night, vote and wins
 server/roles.mjs          the role catalogue, weights, the suggested decks
 server/game.mjs           villages, players, seats, settings, timers, bots around the rules
 server/bots.mjs           the bots' moves
 server/api.mjs            the game over HTTP: JSON moves, one SSE stream per page
-server/census.mjs         forwards /_e.js and /_e to Census (visit counts)
 src/lib/room.svelte.ts    the live village: the stream, reconnects, moves
 src/lib/narrate.ts        the narrator's line for each moment (i18n.svelte.ts holds the words)
 src/components/           Home, Join, Lobby, Game → Play (Action, Mine, Village, Moment) and Ending;
