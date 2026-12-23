@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createGame, shuffle } from '../server/rules.mjs';
 import { createOneNight } from '../server/onenight.mjs';
 import { createGames } from '../server/game.mjs';
-import { fairInt, seeded, SETTINGS } from './helpers.mjs';
+import { fairInt, seeded, SETTINGS, withIds } from './helpers.mjs';
 
 const DECK = { werewolf: 2, seer: 1, witch: 1, hunter: 1, villager: 4 };
 const players = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}` }));
@@ -97,7 +97,7 @@ test('without a source of their own, the rules and the rooms deal from node:cryp
 
     // The rooms: a village with bots, started; the bots' first moves are scheduled from the same source.
     const clock = { now: () => 0, setTimeout: () => 0, clearTimeout() {} };
-    const games = createGames({ clock });
+    const games = withIds(createGames({ clock }));
     const host = games.create({ name: 'Eric' });
     for (let i = 0; i < 6; i++) games.act(host.code, host.token, 'bot');
     games.act(host.code, host.token, 'start');

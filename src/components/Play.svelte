@@ -20,7 +20,7 @@
 
   let { room, view, game, onleave }: { room: Room; view: View; game: Game; onleave: (from?: Event) => void } = $props();
 
-  const isHost = $derived(view.host === room.seat.player);
+  const isHost = $derived(view.host === view.me);
   const me = $derived(game.me);
   const night = $derived(isDark(game));
   const title = $derived(phaseTitle(game));
@@ -105,7 +105,7 @@
         <Mine {view} {game} {room} />
       </div>
       <div class="ring">
-        <Village {view} {game} me={room.seat.player} options={ringPick ? pickable : []} picked={picks} onpick={(id) => ringPick?.(id)} {left} />
+        <Village {view} {game} me={view.me} options={ringPick ? pickable : []} picked={picks} onpick={(id) => ringPick?.(id)} {left} />
       </div>
     </div>
   </section>

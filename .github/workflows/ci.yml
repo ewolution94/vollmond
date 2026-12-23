@@ -70,7 +70,7 @@ jobs:
           for _ in 1 2 3 4 5; do curl -sf -X POST -H 'content-type: application/json' -H "x-vollmond-token: $token" --data '{}' $base/api/rooms/$code/bot; done
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -H "x-vollmond-token: $token" --data '{}' $base/api/rooms/$code/start)" = 204
           curl -s -N --max-time 2 "$base/api/rooms/$code/events?p=$me" | grep -q '"phase":"deal"'
-          curl -s -N --max-time 2 "$base/api/rooms/$code/events?p=$me" | grep -q '"me":{"id":"'$me'","role":"'
+          curl -s -N --max-time 2 "$base/api/rooms/$code/events?p=$me" | grep -q '"me":{"id":"[^"]*","role":"'
           # The big screen's stream (no p) knows no card.
           if curl -s -N --max-time 2 "$base/api/rooms/$code/events" | grep -q '"role":"[a-z]'; then echo "the big screen saw a card"; exit 1; fi
           # One night: three players, its own engine, and still no card on the big screen.

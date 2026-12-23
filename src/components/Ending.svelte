@@ -24,7 +24,7 @@
   );
   const role = (id: unknown) => (id ? tk(`role:${id}`) : '?');
   const won = $derived(Boolean(game.me && game.winner?.players.includes(game.me.id)));
-  const isHost = $derived(Boolean(room && view.host === room.seat.player));
+  const isHost = $derived(Boolean(room && view.host === view.me));
   const name = (id: unknown) => view.players.find((p) => p.id === id)?.name ?? '?';
   const player = (id: string) => view.players.find((p) => p.id === id);
 

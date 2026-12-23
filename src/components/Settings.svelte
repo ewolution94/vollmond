@@ -31,7 +31,7 @@
   const view = $derived(room?.view ?? null);
   /** Only while a game runs: in the lobby the page has its own "leave", and the end has "play again". */
   const running = $derived(Boolean(view?.game && view.phase === 'game' && view.game.phase !== 'end'));
-  const isHost = $derived(Boolean(view && room && view.host === room.seat.player));
+  const isHost = $derived(Boolean(view && room && view.host === view.me));
   const hostName = $derived(view?.players.find((p) => p.id === view.host)?.name ?? '');
   /** Which of the two waits for its second tap. */
   let sure: 'end' | 'leave' | null = $state(null);

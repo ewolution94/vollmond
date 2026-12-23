@@ -19,7 +19,7 @@
 
   const view = $derived(room.view);
   const game = $derived(view?.game ?? null);
-  const seated = $derived(Boolean(view?.players.some((p) => p.id === room.seat.player)));
+  const seated = $derived(Boolean(view?.me && view.players.some((p) => p.id === view.me)));
 
   // Removed from the village (kicked, or dropped from the lobby): back to the name form.
   $effect(() => {

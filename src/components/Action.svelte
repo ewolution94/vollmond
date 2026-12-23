@@ -178,7 +178,7 @@
       <li>
         <button class="name" class:on disabled={done} onclick={(e) => tap(id, e)}>
           {#if p}<Shield avatar={p.avatar} size={34} />{/if}
-          <span class="who">{p?.name ?? '?'}{#if id === room.seat.player}<span class="you"> · {t('you')}</span>{/if}</span>
+          <span class="who">{p?.name ?? '?'}{#if id === view.me}<span class="you"> · {t('you')}</span>{/if}</span>
           {#if kind === 'wolf' && packPicks[id]}<span class="pack">◆ {packPicks[id].join(', ')}</span>{/if}
           {#if (kind === 'vote' || kind === 'captain') && votesOn[id]}<span class="votes">{votesOn[id]}</span>{/if}
         </button>

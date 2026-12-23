@@ -254,6 +254,8 @@ export interface View {
   phase: RoomPhase;
   version: number;
   host: string;
+  /** Whose page this is; null for a watcher and the big screen. */
+  me: string | null;
   settings: Settings;
   notice: string | null;
   players: Player[];

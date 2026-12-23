@@ -18,8 +18,8 @@
 
   let { room, view, config, onleave }: { room: Room; view: View; config: Config | null; onleave: (from?: Event) => void } = $props();
 
-  const me = $derived(view.players.find((p) => p.id === room.seat.player)!);
-  const isHost = $derived(view.host === room.seat.player);
+  const me = $derived(view.players.find((p) => p.id === view.me)!);
+  const isHost = $derived(view.host === view.me);
   const host = $derived(view.players.find((p) => p.id === view.host));
   const url = $derived(`${location.origin}/${view.code}`);
 

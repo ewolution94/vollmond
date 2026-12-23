@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGames, mergeSettings, DEFAULT_SETTINGS, villageName, cleanAvatar } from '../server/game.mjs';
-import { seeded } from './helpers.mjs';
+import { seeded, withIds } from './helpers.mjs';
 
 /** A clock the test moves by hand; timers run in order. */
 function fakeClock() {
@@ -35,7 +35,7 @@ function fakeClock() {
 
 function setup(seed = 1) {
   const clock = fakeClock();
-  const games = createGames({ clock, randomInt: seeded(seed), botDelay: [500, 1500] });
+  const games = withIds(createGames({ clock, randomInt: seeded(seed), botDelay: [500, 1500] }));
   const host = games.create({ name: 'Eric' });
   return { clock, games, host, act: (action, body) => games.act(host.code, host.token, action, body) };
 }
@@ -90,13 +90,13 @@ test('every stream gets its own view: a card never reaches another page', () => 
   games.subscribe(host.code, null, (j) => seen.screen.push(JSON.parse(j)));
   act('start');
   const h = seen.host.at(-1).game, a = seen.anna.at(-1).game, s = seen.screen.at(-1).game;
-  assert.equal(h.me.id, host.player);
-  assert.equal(a.me.id, anna.player);
+  assert.equal(h.me.id, host.id);
+  assert.equal(a.me.id, anna.id);
   assert.equal(s.me, null);
   // The screen's seats carry no roles.
   assert.ok(s.seats.every((x) => x.role === null));
   // Anna's page doesn't carry the host's role anywhere.
-  const annaSeat = a.seats.find((x) => x.id === host.player);
+  const annaSeat = a.seats.find((x) => x.id === host.id);
   assert.equal(annaSeat.role, null);
 });
 
@@ -134,7 +134,7 @@ test('One night refuses a table too big or too small', () => {
 
 test('a retried "found a village" or join with the same key gets the same seat, not a second one', () => {
   const clock = fakeClock();
-  const games = createGames({ clock, randomInt: seeded(3) });
+  const games = withIds(createGames({ clock, randomInt: seeded(3) }));
   const a = games.create({ name: 'Eric', key: 'try-1234-abcd' });
   const b = games.create({ name: 'Eric', key: 'try-1234-abcd' });
   assert.deepEqual(b, a, 'the same village and seat');
@@ -161,12 +161,12 @@ test('the host ends a running game: everyone sees every card and the chronicle, 
   act('end');
   const v = games.view(host.code, guest.player);
   assert.equal(v.game.phase, 'end');
-  assert.deepEqual(v.game.ended, { by: host.player });
+  assert.deepEqual(v.game.ended, { by: host.id });
   assert.equal(v.game.winner, null);
   assert.equal(v.game.awards, null);
   assert.ok(v.game.seats.every((s) => s.role), 'every card turned over');
   assert.equal(v.game.log.at(-1).type, 'ended');
-  assert.equal(games.view(host.code).game.ended.by, host.player, 'the big screen too');
+  assert.equal(games.view(host.code).game.ended.by, host.id, 'the big screen too');
   assert.throws(() => act('end'), /wrong-phase/, 'nothing left to end');
   act('rematch');
   assert.equal(games.view(host.code, host.player).phase, 'lobby', 'play again: the lobby, the tape gone');
@@ -181,7 +181,7 @@ test('the host ends a One night game too', () => {
   const v = games.view(host.code, host.player);
   assert.equal(v.game.mode, 'onenight');
   assert.equal(v.game.phase, 'end');
-  assert.deepEqual(v.game.ended, { by: host.player });
+  assert.deepEqual(v.game.ended, { by: host.id });
   assert.equal(v.game.winner, null);
   assert.ok(v.game.seats.every((s) => s.role) && v.game.center, 'every card and the middle');
 });
@@ -192,10 +192,10 @@ test('someone who leaves during a game keeps their name on the ring, and is gone
   for (let i = 0; i < 5; i++) act('bot');
   act('start');
   games.act(host.code, guest.token, 'leave');
-  const anna = games.view(host.code, host.player).players.find((p) => p.id === guest.player);
+  const anna = games.view(host.code, host.player).players.find((p) => p.id === guest.id);
   assert.equal(anna?.name, 'Anna');
   assert.equal(anna?.left, true);
   act('end');
   act('rematch');
-  assert.ok(!games.view(host.code, host.player).players.some((p) => p.id === guest.player), 'gone from the lobby');
+  assert.ok(!games.view(host.code, host.player).players.some((p) => p.id === guest.id), 'gone from the lobby');
 });

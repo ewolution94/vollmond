@@ -136,3 +136,13 @@ export function table(cards, over = {}, seed = 1, extra = []) {
   };
   return t;
 }
+
+/** The rooms, with every seat's player id beside its keys: `id` is what the views name, `player` opens the stream. */
+export function withIds(rooms) {
+  const known = (seat) => ({ ...seat, id: rooms.view(seat.code, seat.player).me });
+  return Object.defineProperties({}, {
+    ...Object.getOwnPropertyDescriptors(rooms),
+    create: { value: (body) => known(rooms.create(body)), enumerable: true },
+    join: { value: (code, body) => known(rooms.join(code, body)), enumerable: true },
+  });
+}

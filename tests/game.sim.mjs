@@ -4,7 +4,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGames, mergeSettings, DEFAULT_SETTINGS, villageName, cleanAvatar } from '../server/game.mjs';
-import { seeded } from './helpers.mjs';
+import { seeded, withIds } from './helpers.mjs';
 
 // Every outcome comes from the rooms' randomInt: a game that still reached for Math.random fails here.
 const realRandom = Math.random;
@@ -49,7 +49,7 @@ function fakeClock() {
 
 function setup(seed = 1) {
   const clock = fakeClock();
-  const games = createGames({ clock, randomInt: seeded(seed), botDelay: [500, 1500] });
+  const games = withIds(createGames({ clock, randomInt: seeded(seed), botDelay: [500, 1500] }));
   const host = games.create({ name: 'Eric' });
   return { clock, games, host, act: (action, body) => games.act(host.code, host.token, action, body) };
 }
@@ -80,7 +80,7 @@ test('a kicked player and someone leaving mid-game are skipped', () => {
   const { clock, games, host, act } = setup();
   const anna = games.join(host.code, { name: 'Anna' });
   for (let i = 0; i < 5; i++) act('bot');
-  act('kick', { player: anna.player });
+  act('kick', { player: anna.id });
   assert.equal(games.view(host.code).players.length, 6);
   assert.throws(() => games.act(host.code, anna.token, 'avatar', { avatar: { field: 1, charge: 1 } }), /no-player/);
   act('start');

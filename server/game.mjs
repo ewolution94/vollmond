@@ -140,9 +140,19 @@ export function createGames({
     for (const [k, v] of keyed) if (t - v.at > KEY_TTL) keyed.delete(k);
     const hit = keyed.get(key);
     if (!hit || (code && hit.seat.code !== code)) return null;
-    const p = rooms.get(hit.seat.code)?.players.get(hit.seat.player);
-    return p && !p.left ? { ...hit.seat } : null;
+    const r = rooms.get(hit.seat.code);
+    return r && watcher(r, hit.seat.player) ? { ...hit.seat } : null;
   }
+
+  /** The player whose seat this key belongs to; without one the page only watches. */
+  function watcher(r, key) {
+    if (typeof key !== 'string' || !key) return null;
+    for (const p of r.players.values()) if (p.watch === key && !p.left && !p.bot) return p;
+    return null;
+  }
+
+  /** What a page keeps for its chair: `player` opens its stream, `token` makes its moves. */
+  const seatOf = (r, p) => ({ code: r.code, player: p.watch, token: p.token });
 
   function remember(key, seat) {
     if (typeof key === 'string' && KEY.test(key)) keyed.set(key, { seat, at: clock.now() });
@@ -195,6 +205,8 @@ export function createGames({
     const p = {
       id: randomBytes(6).toString('base64url'),
       token: randomBytes(18).toString('base64url'),
+      // The key that opens this seat's stream.
+      watch: bot ? '' : randomBytes(18).toString('base64url'),
       name,
       avatar: cleanAvatar(rawAvatar) ?? randomAvatar(),
       bot,
@@ -227,6 +239,8 @@ export function createGames({
       phase: r.phase,
       version: r.version,
       host: r.host,
+      /** Whose page this is; null for a watcher and the big screen. */
+      me: playerId,
       settings: r.settings,
       notice: r.notice,
       // Someone who left during a game keeps their name and arms on the ring until the game is over
@@ -370,7 +384,7 @@ export function createGames({
       rooms.set(code, r);
       const p = addPlayer(r, name, avatar);
       r.host = p.id;
-      return remember(key, { code, player: p.id, token: p.token });
+      return remember(key, seatOf(r, p));
     },
 
     /** A quick look before joining. */
@@ -391,27 +405,28 @@ export function createGames({
       if (again) return again;
       if (typeof token === 'string' && token) {
         for (const p of r.players.values()) {
-          if (p.token === token && !p.left) return { code: r.code, player: p.id, token: p.token };
+          if (p.token === token && !p.left) return seatOf(r, p);
         }
         if (!cleanName(name)) throw new GameError('no-player', 401);
       }
       const p = addPlayer(r, name, avatar);
       touch(r);
-      return remember(key, { code: r.code, player: p.id, token: p.token });
+      return remember(key, seatOf(r, p));
     },
 
-    view(code, playerId = null) {
-      return viewFor(room(code), playerId);
+    view(code, key = null) {
+      const r = room(code);
+      return viewFor(r, watcher(r, key)?.id ?? null);
     },
 
     /**
      * Streams the room to one page: `send` gets that page's view as JSON now and after every change.
      * @param {(json: string) => void} send
      */
-    subscribe(code, playerId, send) {
+    subscribe(code, key, send) {
       const r = room(code);
-      const p = r.players.get(String(playerId ?? ''));
-      const sub = { send, playerId: p && !p.left ? p.id : null };
+      const p = watcher(r, key);
+      const sub = { send, playerId: p?.id ?? null };
       r.subscribers.add(sub);
       if (p && !p.left && !p.bot) {
         p.online++;
