@@ -125,13 +125,14 @@ This mirrors Schätzle and Aale Spiele:
 ```
 server/server.mjs         the game on Folio's shared server; no dependencies
 vendor/ewo/server/        that server: static files, security headers, health check, the Census and
-                          feedback forwarders, Dashboard's defaults, the shutdown. Change it in Folio
+                          feedback forwarders, Dashboard's defaults, the shutdown, and the rooms over HTTP
+                          (room-api.mjs: JSON moves, the SSE stream). Change it in Folio
 server/rules.mjs          the game: phases, roles, resolution, wins, each player's view (no I/O)
 server/onenight.mjs       One night's engine: the same functions, its own night, vote and wins
 server/roles.mjs          the role catalogue, weights, the suggested decks
 server/game.mjs           villages, players, seats, settings, timers, bots around the rules
 server/bots.mjs           the bots' moves
-server/api.mjs            the game over HTTP: JSON moves, one SSE stream per page
+server/api.mjs            what the shared room API needs to know about Vollmond: the lobby's choices, the token
 src/lib/room.svelte.ts    the live village: the stream, reconnects, moves
 src/lib/narrate.ts        the narrator's line for each moment (i18n.svelte.ts holds the words)
 src/components/           Home, Join, Lobby, Game → Play (Action, Mine, Village, Moment) and Ending;
