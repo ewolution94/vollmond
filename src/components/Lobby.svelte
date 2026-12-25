@@ -137,6 +137,19 @@
     }
   }
 
+  // Someone leaves the list and the next one's button is under the finger: the second tap of a double tap
+  // doesn't remove them too.
+  let moved = -Infinity;
+  let people = '';
+  $effect(() => {
+    const now = view.players.map((p) => p.id).join();
+    if (people && now !== people) moved = performance.now();
+    people = now;
+  });
+  function kick(player: string, event: Event) {
+    if (performance.now() - moved > 600) void act('kick', { player }, event);
+  }
+
   /** The start waits for the settings on their way. */
   async function start(from: Event) {
     try {
@@ -198,7 +211,7 @@
     {#if p.id === view.host}<span class="tag host">{t('host')}</span>{/if}
     {#if p.bot}<span class="tag">{t('bot')}</span>{/if}
     {#if isHost && p.id !== view.me && !p.bot}
-      <button class="btn quiet kick" onclick={(e) => act('kick', { player: p.id }, e)}>{t('kick')}</button>
+      <button class="btn quiet kick" onclick={(e) => kick(p.id, e)}>{t('kick')}</button>
     {/if}
   </li>
 {/snippet}
