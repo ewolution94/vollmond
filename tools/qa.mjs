@@ -50,7 +50,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await (process.env.ENGINE === 'chromium' ? chromium : webkit).launch();
 
 async function person(name, viewport = { width: W, height: H }) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, colorScheme: THEME === 'light' ? 'light' : 'dark' });
+  // A phone is touched: with a mouse, the page rests under it while Playwright scrolls (src/lib/scrolling.ts).
+  const phone = viewport.width < 500;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: phone, isMobile: phone, colorScheme: THEME === 'light' ? 'light' : 'dark' });
   await context.addInitScript(
     ([lang, theme]) => {
       try {

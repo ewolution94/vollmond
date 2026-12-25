@@ -59,9 +59,13 @@
 
   let error = $state('');
   /** The host's pause, resume and skip, waited for at the button. Ending the game is in the settings sheet. */
+  let controlled = -Infinity;
   async function control(command: string, from: Event) {
+    // The next phase's button, or the opposite one, takes this one's place: a double tap counts once.
+    if (performance.now() - controlled < 600) return;
     try {
       await actAt(room, 'control', { command }, from);
+      controlled = performance.now();
       error = '';
     } catch (e) {
       error = errorText(e instanceof ApiError ? e.code : 'other');
@@ -176,6 +180,7 @@
   .side {
     scroll-margin-top: calc(var(--bar-h) + 12px);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     align-content: start;
     min-width: 0;

@@ -82,6 +82,17 @@
   function up() {
     if (mode === 'hold') held = false;
   }
+  // At a table a card never stays open by itself: not when the window loses the focus, not behind a lock screen.
+  $effect(() => {
+    if (mode !== 'hold') return;
+    const hide = () => (held = false);
+    addEventListener('blur', hide);
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      removeEventListener('blur', hide);
+      document.removeEventListener('visibilitychange', hide);
+    };
+  });
   function click() {
     if (mode === 'tap') turned = !turned;
   }
@@ -89,8 +100,9 @@
     if (mode === 'static') return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      if (e.repeat) return;
       if (mode === 'tap') turned = !turned;
-      else held = !held;
+      else held = true;
     }
   }
 </script>
@@ -121,6 +133,8 @@
   oncontextmenu={(e) => mode === 'hold' && e.preventDefault()}
   onclick={click}
   onkeydown={key}
+  onkeyup={up}
+  onblur={up}
 >
   <div class="tilt">
     <div class="turn">

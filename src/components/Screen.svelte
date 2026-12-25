@@ -209,7 +209,8 @@
     gap: 2vh;
   }
   /* The small print, sized for a room. */
-  .screen :global(.band) {
+  /* Not the band printed on a card: that is set in the card's own units. */
+  .screen :global(.band:not(.face *)) {
     font-size: clamp(13px, 1.8vh, 20px);
   }
   .screen :global(.label) {
@@ -225,6 +226,23 @@
   }
   .ring {
     max-height: 94vh;
+  }
+  /* Not made for a phone, but its link gets opened there too: one under the other, nothing past the edge. */
+  @media (max-width: 700px) {
+    .lobby,
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .screen h1 {
+      font-size: clamp(36px, 12vw, 56px);
+      overflow-wrap: anywhere;
+    }
+    .join {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .people ul {
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    }
   }
   .sound {
     position: fixed;

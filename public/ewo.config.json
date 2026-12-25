@@ -6,5 +6,11 @@
     "theme": { "family": true },
     "sounds": { "family": true, "default": true }
   },
-  "notices": []
+  "notices": [
+    {"note": "Removed from a village, you land on the name form and can come back in.", "title": {"en": "Back in after a removal", "de": "Zurück ins Dorf"}, "body": {"de": "Wer aus dem Dorf entfernt wurde, sah nur noch eine kaputte Seite. Jetzt kommst du zurück zum Namensfeld und kannst wieder mitspielen."}, "href": "/"},
+    {"note": "When you change your vote on a slow connection, your last tap counts.", "title": {"en": "Your last vote counts", "de": "Dein letzter Tipp zählt"}, "body": {"de": "Änderst du deine Stimme bei schlechtem Netz, gilt sicher der letzte Name, den du angetippt hast."}, "href": "/"},
+    {"note": "At a table your card closes by itself as soon as you let go or look away.", "title": {"en": "Your card stays secret", "de": "Deine Karte bleibt geheim"}, "body": {"de": "Am Tisch liegt deine Karte sofort wieder verdeckt, wenn du loslässt oder zu einem anderen Fenster wechselst."}, "href": "/"},
+    {"note": "A double tap on “End the game”, “Move on” or Pause counts once.", "title": {"en": "A double tap counts once", "de": "Doppeltipp zählt einmal"}, "body": {"de": "Ein Doppeltipp auf „Spiel beenden“, „Weiter“ oder „Pause“ gilt nur noch als einer: Kein Spiel endet mehr aus Versehen."}, "href": "/"},
+    {"note": "Come back to a village on a slow connection and your seat is still yours.", "title": {"en": "Your seat stays yours", "de": "Dein Platz bleibt deiner"}, "body": {"de": "Kommst du bei schlechtem Netz ins Dorf zurück, wartet dein Platz auf dich, samt deiner Karte."}, "href": "/"}
+  ]
 }

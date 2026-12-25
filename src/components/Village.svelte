@@ -298,6 +298,10 @@
     line-height: 1;
     color: var(--pink-text);
   }
+  /* A wolf in love wears both, one under the other. */
+  .mark.love + .wolf {
+    top: 26%;
+  }
   .mark.tune {
     left: auto;
     right: -8%;

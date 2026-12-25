@@ -383,7 +383,8 @@
     font-size: 18px;
   }
   .screen h1 {
-    font-size: 120px;
+    font-size: min(120px, 12vw);
+    overflow-wrap: anywhere;
   }
   @media (prefers-reduced-motion: reduce) {
     h1 {

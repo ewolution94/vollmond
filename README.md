@@ -91,6 +91,7 @@ streams each page its view over Server-Sent Events.
 npm install
 npm run dev          # http://localhost:6010, the game server included (6400 is the NAS port)
 npm run check        # svelte-check / TypeScript
+node ../folio/e2e/run.mjs vollmond            # the browser tests (tests/e2e/app.mjs), local only, with Folio's checkout next door
 npm test             # the unit tests: the rules, the roles and the rooms on fixed deals (Node 24+; CI runs these)
 npm run test:sim     # the simulated games: whole games played to a winner by bots (local only)
 npm run cards        # draws public/cards/*.svg again from tools/cards

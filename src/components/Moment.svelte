@@ -20,6 +20,7 @@
   let before = '';
   let timer = 0;
   let flip = 0;
+  let since = 0;
 
   function kindOf(g: Game, previous: string): Kind | null {
     if (DARK.has(g.phase) && !DARK.has(previous)) return 'night';
@@ -40,11 +41,17 @@
     clearTimeout(timer);
     clearTimeout(flip);
     turned = false;
+    since = performance.now();
     shown = { kind, key, line: narrate(view) };
     const dead = kind === 'dawn' ? game.morning.length : kind === 'verdict' && game.verdict?.out ? 1 : 0;
     flip = window.setTimeout(() => (turned = true), 1100);
     timer = window.setTimeout(() => (shown = null), kind === 'night' ? 3000 : 3600 + dead * 1200);
   });
+
+  /** A tap ends it early, but not the one that was meant for the page a moment before. */
+  function close() {
+    if (performance.now() - since > 600) shown = null;
+  }
 
   const player = (id: string | null | undefined) => view.players.find((p) => p.id === id);
   const deaths = $derived(shown?.kind === 'dawn' ? game.morning : []);
@@ -53,7 +60,7 @@
 
 {#if shown}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="moment {shown.kind}" class:screen onclick={() => (shown = null)} role="presentation">
+  <div class="moment {shown.kind}" class:screen onclick={close} role="presentation">
     <div class="inner">
       {#if shown.kind === 'night'}
         <svg class="moon" viewBox="0 0 200 200" aria-hidden="true">

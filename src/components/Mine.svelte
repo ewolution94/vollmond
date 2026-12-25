@@ -111,11 +111,13 @@
     event.preventDefault();
     const value = text.trim();
     if (!value) return;
+    text = '';
     try {
       await room.act('move', { kind: 'chat', text: value });
-      text = '';
       error = '';
     } catch (e) {
+      // Back into the field, unless the next one is already being typed.
+      if (!text.trim()) text = value;
       error = errorText(e instanceof ApiError ? e.code : 'other');
     }
   }
@@ -129,7 +131,7 @@
         role={me.role}
         mode={table ? 'hold' : 'tap'}
         face={table ? 'back' : 'front'}
-        width="132px"
+        width="min(132px, 34vw)"
         dead={!me.alive}
         onturn={() => !table && prefs.sounds && play('flip')}
       />
@@ -210,6 +212,14 @@
   }
   .role {
     font-size: 30px;
+    /* The longest name (Unruhestifterin) breaks rather than pushing the page wider. */
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 350px) {
+    .role {
+      font-size: 22px;
+    }
   }
   .ability {
     font-size: 15px;

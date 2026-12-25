@@ -9,7 +9,7 @@
   import { ApiError } from '../lib/api';
   import type { Room } from '../lib/room.svelte';
   import { errorText, t, tk, type Key } from '../lib/i18n.svelte';
-  import { actAt } from '../lib/waits';
+  import { actAt, waitAt } from '../lib/waits';
   import { deckCards, ROLE_ORDER } from '../lib/roles';
   import ArmsSheet from './ArmsSheet.svelte';
   import Card from './Card.svelte';
@@ -18,7 +18,7 @@
 
   let { room, view, config, onleave }: { room: Room; view: View; config: Config | null; onleave: (from?: Event) => void } = $props();
 
-  const me = $derived(view.players.find((p) => p.id === view.me)!);
+  const me = $derived(view.players.find((p) => p.id === view.me));
   const isHost = $derived(view.host === view.me);
   const host = $derived(view.players.find((p) => p.id === view.host));
   const url = $derived(`${location.origin}/${view.code}`);
@@ -49,8 +49,13 @@
     queue = { ...queue, ...patch };
     void pump();
   }
-  async function pump() {
-    if (inflight || !Object.keys(queue).length) return;
+  /** The settings on their way, for the start to wait on. */
+  let sending: Promise<void> = Promise.resolve();
+  function pump() {
+    if (!inflight && Object.keys(queue).length) sending = push();
+    return sending;
+  }
+  async function push() {
     const batch = queue;
     queue = {};
     inflight = true;
@@ -63,7 +68,7 @@
       error = errorText(e instanceof ApiError ? e.code : 'other');
     } finally {
       inflight = false;
-      void pump();
+      if (Object.keys(queue).length) await push();
     }
   }
 
@@ -79,7 +84,7 @@
   /** The cards this mode plays with, in the deck's order. */
   const playable = $derived(ROLE_ORDER.filter((id) => catalogue[id]?.modes.includes(settings.mode) ?? true));
   const oneNight = $derived(settings.mode === 'onenight');
-  // The server judges the deck (server/roles.mjs → deckProblem); while a change is on its way, Start waits.
+  // The server judges the deck (server/roles.mjs → deckProblem).
   const syncing = $derived(Object.keys(pending).length > 0);
   const problem = $derived.by(() => {
     const code = view.lobby?.problem;
@@ -132,6 +137,23 @@
     }
   }
 
+  /** The start waits for the settings on their way. */
+  async function start(from: Event) {
+    try {
+      await waitAt(
+        from,
+        async (signal) => {
+          await sending;
+          await room.act('start', undefined, signal);
+        },
+        t('wait_start'),
+      );
+      error = '';
+    } catch (e) {
+      error = errorText(e instanceof ApiError ? e.code : 'other');
+    }
+  }
+
   type Row = { key: Key & keyof Settings; kind?: 'switch'; values?: readonly string[]; hint?: Key };
   /** The classic rules, in four groups (One night has only the clocks). */
   const GROUPS: { title: Key; rows: Row[] }[] = [
@@ -167,15 +189,15 @@
 
 {#snippet person(p: Player)}
   <li class="person" class:offline={!p.online}>
-    {#if p.id === me.id}
+    {#if p.id === view.me}
       <button class="own" type="button" onclick={() => (choosing = true)} aria-label={t('chooseArms')} title={t('chooseArms')}><Shield avatar={p.avatar} size={40} /></button>
     {:else}
       <Shield avatar={p.avatar} size={40} />
     {/if}
-    <span class="name">{p.name}{#if p.id === me.id}<span class="you"> ·&nbsp;{t('you')}</span>{/if}</span>
+    <span class="name">{p.name}{#if p.id === view.me}<span class="you">{' ·'}&nbsp;{t('you')}</span>{/if}</span>
     {#if p.id === view.host}<span class="tag host">{t('host')}</span>{/if}
     {#if p.bot}<span class="tag">{t('bot')}</span>{/if}
-    {#if isHost && p.id !== me.id && !p.bot}
+    {#if isHost && p.id !== view.me && !p.bot}
       <button class="btn quiet kick" onclick={(e) => act('kick', { player: p.id }, e)}>{t('kick')}</button>
     {/if}
   </li>
@@ -356,7 +378,7 @@
 
   <footer class="go">
     {#if isHost}
-      <button class="btn primary big" onclick={(e) => act('start', undefined, e)} disabled={Boolean(problem) || syncing}>{t('start')}</button>
+      <button class="btn primary big" onclick={start} disabled={Boolean(problem) && !syncing}>{t('start')}</button>
       {#if problem}<p class="hint center">{problem}</p>{/if}
     {:else}
       <p class="wait">{t('waitHost', { name: host?.name ?? '…' })}</p>
@@ -366,9 +388,13 @@
   </footer>
 </section>
 
-<ArmsSheet open={choosing} arms={me.avatar} onchange={changeArms} onclose={() => (choosing = false)} />
+{#if me}<ArmsSheet open={choosing} arms={me.avatar} onchange={changeArms} onclose={() => (choosing = false)} />{/if}
 
 <style>
+  /* What the keyboard reaches scrolls clear of the bar above and the start below. */
+  :global(html:has(.lobby .go)) {
+    scroll-padding: calc(var(--bar-h) + 12px) 0 170px;
+  }
   .own {
     display: grid;
     padding: 0;
@@ -488,6 +514,7 @@
     margin: 0;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
   .person {
@@ -571,9 +598,30 @@
   }
   .builder li {
     display: grid;
-    grid-template-columns: 44px 1fr 40px 28px 40px;
+    grid-template-columns: 44px minmax(0, 1fr) 40px 28px 40px;
     align-items: center;
     gap: 10px;
+  }
+  .builder .role {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 350px) {
+    .builder li {
+      gap: 6px;
+    }
+    .person {
+      gap: 8px;
+    }
+    .person .name {
+      font-size: 15px;
+    }
+    .kick {
+      padding-inline: 4px;
+    }
+    .builder .role {
+      font-size: 14px;
+    }
   }
   .role {
     font-weight: 600;

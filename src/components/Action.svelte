@@ -14,7 +14,7 @@
   import { errorText, t, tk } from '../lib/i18n.svelte';
   import { play } from '../lib/sound';
   import { prefs } from '../lib/prefs.svelte';
-  import { actAt } from '../lib/waits';
+  import { waitAt } from '../lib/waits';
   import Shield from './Shield.svelte';
   import Card from './Card.svelte';
 
@@ -75,18 +75,40 @@
    */
   async function send(move: Record<string, unknown>, from?: Event | Element | null) {
     error = '';
+    // One after another, so the last tap is the one that counts, also when the first is slow on its way.
+    const pick = move.kind === 'pick' && live;
+    const mine = pick ? ++picked : 0;
+    const before = sending;
+    waiting++;
+    const run = async (signal: AbortSignal) => {
+      await before;
+      // A pick that another one has replaced meanwhile needn't go at all.
+      if (pick && mine !== picked) return;
+      await room.act('move', move, signal);
+    };
+    const answer = waitAt(from, run);
+    sending = answer.then(
+      () => {},
+      () => {},
+    );
+    void sending.then(() => waiting--);
     try {
-      await actAt(room, 'move', move, from);
+      await answer;
       if (prefs.sounds && view.settings.where === 'call' && kind !== 'hurry') play('flip');
     } catch (e) {
       error = errorText(e instanceof ApiError ? e.code : 'other');
     }
   }
 
+  /** Counts the live picks, and the moves still on their way. */
+  let picked = 0;
+  let waiting = 0;
+  let sending: Promise<void> = Promise.resolve();
+
   function tap(id: string, from?: Event) {
     if (!prompt || done) return;
     if (live) {
-      if (act?.target === id) return;
+      if (act?.target === id && !waiting) return;
       void send({ kind: 'pick', target: id }, from);
       return;
     }
@@ -176,9 +198,9 @@
       {@const p = player(id)}
       {@const on = live ? act?.target === id : chosen.includes(id)}
       <li>
-        <button class="name" class:on disabled={done} onclick={(e) => tap(id, e)}>
+        <button class="name" class:on aria-pressed={on} disabled={done} onclick={(e) => tap(id, e)}>
           {#if p}<Shield avatar={p.avatar} size={34} />{/if}
-          <span class="who">{p?.name ?? '?'}{#if id === view.me}<span class="you"> · {t('you')}</span>{/if}</span>
+          <span class="who">{p?.name ?? '?'}{#if id === view.me}<span class="you">{' · '}{t('you')}</span>{/if}</span>
           {#if kind === 'wolf' && packPicks[id]}<span class="pack">◆ {packPicks[id].join(', ')}</span>{/if}
           {#if (kind === 'vote' || kind === 'captain') && votesOn[id]}<span class="votes">{votesOn[id]}</span>{/if}
         </button>
@@ -192,7 +214,7 @@
     {#each options as id (id)}
       {@const p = player(id)}
       <li>
-        <button class="name" class:on={on === id} onclick={(e) => pick(id, e)}>
+        <button class="name" class:on={on === id} aria-pressed={on === id} onclick={(e) => pick(id, e)}>
           {#if p}<Shield avatar={p.avatar} size={26} />{/if}
           <span class="who">{p?.name ?? '?'}</span>
         </button>
@@ -205,8 +227,8 @@
   <ul class="middle">
     {#each prompt?.center ?? [] as i (i)}
       <li>
-        <button class="pile" class:on={cards.includes(i)} disabled={done} onclick={() => middle(i)} aria-label={t('middleCard', { n: i + 1 })}>
-          <Card role={null} face="back" width="76px" />
+        <button class="pile" class:on={cards.includes(i)} aria-pressed={cards.includes(i)} disabled={done} onclick={() => middle(i)} aria-label={t('middleCard', { n: i + 1 })}>
+          <Card role={null} face="back" width="min(76px, 33vw - 50px)" />
           <span>{i + 1}</span>
         </button>
       </li>
@@ -274,7 +296,7 @@
       <ul class="spare">
         {#each prompt.cards ?? [] as card, i (i)}
           <li>
-            <button class="spare-card" class:on={cards[0] === i} onclick={() => (cards = cards[0] === i ? [] : [i])} aria-label={role(card)}>
+            <button class="spare-card" class:on={cards[0] === i} aria-pressed={cards[0] === i} onclick={() => (cards = cards[0] === i ? [] : [i])} aria-label={role(card)}>
               <Card role={card} width="min(38vw, 150px)" />
             </button>
           </li>
