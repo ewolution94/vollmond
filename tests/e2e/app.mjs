@@ -158,6 +158,18 @@ export default {
   layoutSkip: ['.screen *', '.display', '.crown'],
   skip: { 'blocked storage': 'a seat lives in the storage, so rooms ask for a name again; own test below' },
   tests: {
+    'a new question comes below the bar, also while the bar has the focus': async (t) => {
+      const { tb, views } = await game(t);
+      const page = await at(t, tb, who(views, 'werewolf'), PHONE);
+      await page.locator('.play .side').waitFor();
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await settings(page).focus();
+      await playUntil(tb, views, asked('wolf'));
+      await page.waitForTimeout(900);
+      const [top, bar] = await page.evaluate(() => [document.querySelector('.play .side').getBoundingClientRect().top, document.querySelector('header.bar').getBoundingClientRect().bottom]);
+      assert.equal(await page.evaluate(() => !!document.querySelector('header.bar:focus-within')), true);
+      assert.ok(top >= bar && top < 844 * 0.6, `the question starts at ${Math.round(top)}, the bar ends at ${Math.round(bar)}`);
+    },
     'at a table, the card closes with the key, the focus and the window': async (t) => {
       const { tb } = await game(t, { settings: { where: 'table' } });
       const page = await at(t, tb, 0);

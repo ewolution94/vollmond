@@ -119,6 +119,10 @@ html {
 html:has(header.bar:focus-within) {
   scroll-padding-top: 0;
 }
+/* A jump that starts from there (the settings closed as the phase changes) still lands below the header. */
+html:has(header.bar:focus-within) .side {
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h) + 12px);
+}
 
 body {
   background: transparent;
