@@ -7,6 +7,7 @@
     "sounds": { "family": true, "default": true }
   },
   "notices": [
+    {"note": "The big screen shows the end of the game centred and larger.", "title": {"en": "A clearer big screen", "de": "Der große Bildschirm ist klarer"}, "body": {"de": "Auf dem großen Bildschirm steht das Ende jetzt in der Mitte und ist auch von hinten gut zu lesen."}, "href": "/"},
     {"note": "A double tap on “Remove” takes one person out of the village, not two.", "title": {"en": "Remove takes one person out", "de": "Entfernen trifft nur einen"}, "body": {"de": "Ein Doppeltipp auf „Entfernen“ hat auch die nächste Person aus dem Dorf geworfen. Jetzt geht nur, wen du angetippt hast."}, "href": "/"},
     {"note": "Removed from a village, you land on the name form and can come back in.", "title": {"en": "Back in after a removal", "de": "Zurück ins Dorf"}, "body": {"de": "Wer aus dem Dorf entfernt wurde, sah nur noch eine kaputte Seite. Jetzt kommst du zurück zum Namensfeld und kannst wieder mitspielen."}, "href": "/"},
     {"note": "When you change your vote on a slow connection, your last tap counts.", "title": {"en": "Your last vote counts", "de": "Dein letzter Tipp zählt"}, "body": {"de": "Änderst du deine Stimme bei schlechtem Netz, gilt sicher der letzte Name, den du angetippt hast."}, "href": "/"},

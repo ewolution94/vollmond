@@ -454,9 +454,9 @@
   /* Three: the rules get the right-hand column to themselves. Not sticky: a short lobby can't scroll,
      and the Start bar would hide the last rules for good. */
   @media (min-width: 1280px) {
-    /* Body-qualified: App.svelte's own main rule has the same specificity and comes later. */
-    :global(body main:has(.lobby)) {
-      max-width: 1480px;
+    /* The page's own width, so the bar above it lines up too. */
+    :global(body:has(.lobby)) {
+      --page: 1480px;
     }
     .columns {
       grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1fr);

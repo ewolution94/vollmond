@@ -250,4 +250,14 @@
     bottom: 20px;
     z-index: 60;
   }
+
+  /* The end: one group in the middle, not its rows pulled apart over the screen's height. */
+  .screen > :global(.end) {
+    align-content: center;
+  }
+  @media (min-width: 1600px) and (min-height: 1100px) {
+    .screen > :global(.end) {
+      zoom: 1.4;
+    }
+  }
 </style>

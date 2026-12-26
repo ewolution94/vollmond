@@ -128,6 +128,7 @@ export default {
     for (const k of ['deal', 'wolf', 'witch', 'vote', 'held', 'one', 'screen']) await all[k].act('control', { command: 'pause' });
     return all;
   },
+  align: ['.bar', 'main'],
   pages: [
     { name: 'home', path: '/', ready: '.home h1' },
     { name: 'join', path: (d) => `/${d.empty.code}`, ready: '.join h1', offline: false },
@@ -140,9 +141,9 @@ export default {
     { name: 'one night', path: (d) => `/${d.one.code}`, ready: '.action .names', offline: false },
     { name: 'the end', path: (d) => `/${d.end.code}`, ready: '.end .cards', offline: false },
     { name: 'the end of one night', path: (d) => `/${d.oneend.code}`, ready: '.end .middle', offline: false },
-    { name: 'the big screen, waiting', path: (d) => `/${d.square.code}/screen`, ready: '.screen .people li', offline: false },
-    { name: 'the big screen', path: (d) => `/${d.screen.code}/screen`, ready: '.screen .village', offline: false },
-    { name: 'the big screen, the end', path: (d) => `/${d.over.code}/screen`, ready: '.screen .end', offline: false },
+    { name: 'the big screen, waiting', align: 'a big screen, read from across the room', path: (d) => `/${d.square.code}/screen`, ready: '.screen .people li', offline: false },
+    { name: 'the big screen', align: 'a big screen, read from across the room', path: (d) => `/${d.screen.code}/screen`, ready: '.screen .village', offline: false },
+    { name: 'the big screen, the end', align: 'a big screen, read from across the room', path: (d) => `/${d.over.code}/screen`, ready: '.screen .end', offline: false },
   ],
   storage: [{ key: 'vollmond:arms', value: { field: 5, charge: 9 }, id: () => 'the arms' }],
   sheets: [
