@@ -302,7 +302,8 @@
     white-space: nowrap;
   }
   .gone figcaption {
-    opacity: 0.6;
+    font-weight: 500;
+    color: var(--ink-2);
   }
   .was,
   .vote {
