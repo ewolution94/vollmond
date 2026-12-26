@@ -404,9 +404,9 @@
 {#if me}<ArmsSheet open={choosing} arms={me.avatar} onchange={changeArms} onclose={() => (choosing = false)} />{/if}
 
 <style>
-  /* What the keyboard reaches scrolls clear of the bar above and the start below. */
+  /* What the keyboard reaches scrolls clear of the start below (and of the bar above: app.css). */
   :global(html:has(.lobby .go)) {
-    scroll-padding: calc(var(--bar-h) + 12px) 0 170px;
+    scroll-padding-bottom: 170px;
   }
   .own {
     display: grid;

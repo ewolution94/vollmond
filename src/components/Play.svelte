@@ -178,7 +178,6 @@
     gap: 20px;
   }
   .side {
-    scroll-margin-top: calc(var(--bar-h) + 12px);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
